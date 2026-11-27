@@ -199,6 +199,10 @@ Number of channel init parameters (under ``init`` subtree) are handled by proces
    example for ``stream`` clients ``Online`` can be used to wait for receiving old data.
  - ``tll.processor-verbose: <bool>``, default ``no``: print log message with level info from
    processor context about state changes of this object.
+ - ``tll.processor.export: <bool>``, default ``no``: control logic, if present, exports this channel
+   to resolve server with it's own name.
+ - ``tll.processor.export-name: <string>``, default empty: override channel name when exporting to
+   resolve server.
 
 Stages
 ~~~~~~
