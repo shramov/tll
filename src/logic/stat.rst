@@ -8,7 +8,7 @@ tll-logic-stat
 Synopsis
 --------
 
-::
+.. code-block:: yaml
 
     tll.proto: stat
     tll.channel.timer: <timer-channel>
@@ -49,9 +49,9 @@ each page dump.
 
 ``logger=<name>`` (default empty): rule for logging facility name:
 
- - empty (or missing key), use logic logger
- - string startig with dot, like ``.suffix`` - append it to logic logger
- - otherwise create new logger with specified name
+- empty (or missing key), use logic logger
+- string startig with dot, like ``.suffix`` - append it to logic logger
+- otherwise create new logger with specified name
 
 Output scheme
 -------------
@@ -59,7 +59,7 @@ Output scheme
 One each timer tick for each stat page logic generates ``Page`` message defined in scheme
 ``yaml://tll/logic/stat.yaml``:
 
-::
+.. code-block:: yaml
 
   - enums:
       Unit: {type: uint8, enum: { Unknown: 0, Bytes: 1, NS: 2}}
@@ -113,7 +113,7 @@ Examples
 
 Dump statistics each second and write it to the file:
 
-::
+.. code-block:: yaml
 
   processor.module:
     - module: tll-logic-stat

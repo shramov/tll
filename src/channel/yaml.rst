@@ -45,11 +45,11 @@ If possuble use ``emulate-control`` option.
 control schemes are merged with one given in ``scheme-contorl`` option. ``LIST`` is composed of
 following values:
 
-  - ``tcp-client`` - TCP client, ``WriteFull`` and ``WriteReady`` messages (see
-    ``tcp-channel-tcp(7)``)
-  - ``tcp-server`` - TCP sever, client scheme extended with ``Connect`` and ``Disconnect`` messages
-  - ``stream-server`` - Stream server, ``Block`` message (see ``tcp-channel-stream(7)``)
-  - ``stream-client`` - Stream client, ``Online`` message
+- ``tcp-client`` - TCP client, ``WriteFull`` and ``WriteReady`` messages (see
+  ``tcp-channel-tcp(7)``)
+- ``tcp-server`` - TCP sever, client scheme extended with ``Connect`` and ``Disconnect`` messages
+- ``stream-server`` - Stream server, ``Block`` message (see ``tcp-channel-stream(7)``)
+- ``stream-client`` - Stream client, ``Online`` message
 
 ``autoclose=<bool>``, default ``yes`` - close channel when last message is read.
 
@@ -75,11 +75,11 @@ schemes are used to fill them.
 
 ``time=<string>``, default empty - time field of the message, value can be following:
 
- - empty or missing, use previous value;
- - ``now`` - use current time;
- - ``+<duration>`` - if value starts with ``+`` sign, parse rest of the string as duration (with
-   resolution suffix like ``1ms``) and add to previous timestamp;
- - otherwise parse as datetime value in form ``YYYY-MM-DDThh:mm:ss[.subsec]``
+- empty or missing, use previous value;
+- ``now`` - use current time;
+- ``+<duration>`` - if value starts with ``+`` sign, parse rest of the string as duration (with
+  resolution suffix like ``1ms``) and add to previous timestamp;
+- otherwise parse as datetime value in form ``YYYY-MM-DDThh:mm:ss[.subsec]``
 
 If scheme is not present for this message type then follwing parameters are used:
 
@@ -92,37 +92,39 @@ If scheme is present:
 ``name=<string>``, mandatory - message name that is looked up in the scheme. Parsing is failed if
 message is not found
 
-``data`` - subtree with message fields :
+``data`` - subtree with message fields:
 
-  - messages (top level one too) are represented as subtrees: ``sub: {a: 1, b: 2}``, if field is
-    missing from subtree then it place in the message is zeroed (techincaly whole message is memset
-    to 0 before filling).
-  - string values are used as is.
-  - integer fields can be in decimal (``10``), hexidecimal (``0xA`` or ``0Xa``) format.
-  - floating point fields (``double`` or ``fixedN``) can be in normal (``12.34``) or scientific
-    (``1234.E-2``) format.
-  - time duration fields are represented as integer or floating point base value (depending on field
-    description) and mandatory resolution suffix: ``ns``, ``us``, ``ms``, ``s`` in their usual
-    meaning, ``m``, ``h``, ``d`` for minute, hour or day.
-  - time point fields are represented as extended ISO 8601 format: ``%Y-%m-%d[T or space]%H:%M:%S``
-    followed by optional subsecond part with up to 9 digits.
-  - enumeration fields can be either integer values or enumeration names
-  - bits are represented with one of the following formats:
-     - list of integer values or bit names separated by ``|`` (with optional spaces). These values
-       are binary ORed together to provide final value: ``A | 0x3 | 8``
-     - yaml list of enabled flags: ``[A, C]``
-     - yaml dict of flag names with bool or integer values: ``{A: yes, B: no, C: 0x3}``
-  - lists (pointers or arrays) are represented as lists or list-like dicts: ``list: [10, 20, 30]``
-    is same as ``list: {'000': 10, '001': 20, '002': 30}``.
-  - unions are reprsented as a subtree with one key that has name of the union field: ``union: {
-    ufield: ... }``
+- messages (top level one too) are represented as subtrees: ``sub: {a: 1, b: 2}``, if field is
+  missing from subtree then it place in the message is zeroed (techincaly whole message is memset
+  to 0 before filling).
+- string values are used as is.
+- integer fields can be in decimal (``10``), hexidecimal (``0xA`` or ``0Xa``) format.
+- floating point fields (``double`` or ``fixedN``) can be in normal (``12.34``) or scientific
+  (``1234.E-2``) format.
+- time duration fields are represented as integer or floating point base value (depending on field
+  description) and mandatory resolution suffix: ``ns``, ``us``, ``ms``, ``s`` in their usual
+  meaning, ``m``, ``h``, ``d`` for minute, hour or day.
+- time point fields are represented as extended ISO 8601 format: ``%Y-%m-%d[T or space]%H:%M:%S``
+  followed by optional subsecond part with up to 9 digits.
+- enumeration fields can be either integer values or enumeration names
+- bits are represented with one of the following formats:
+
+   - list of integer values or bit names separated by ``|`` (with optional spaces). These values
+     are binary ORed together to provide final value: ``A | 0x3 | 8``
+   - yaml list of enabled flags: ``[A, C]``
+   - yaml dict of flag names with bool or integer values: ``{A: yes, B: no, C: 0x3}``
+
+- lists (pointers or arrays) are represented as lists or list-like dicts: ``list: [10, 20, 30]``
+  is same as ``list: {'000': 10, '001': 20, '002': 30}``.
+- unions are reprsented as a subtree with one key that has name of the union field: ``union: {
+  ufield: ... }``
 
 Examples
 --------
 
 Generate 3 data and 1 control messages with sequence numbers starting from 10 without scheme:
 
-::
+.. code-block:: yaml
 
   init:
     tll.proto: yaml
@@ -136,7 +138,7 @@ Generate 3 data and 1 control messages with sequence numbers starting from 10 wi
 Read messages from the file with simple scheme: ``yaml://file.yaml;scheme=SCHEME`` where ``SCHEME``
 is following:
 
-::
+.. code-block:: yaml
 
   - name: Data
     id: 10
@@ -147,7 +149,7 @@ is following:
 
 file ``file.yaml`` contents:
 
-::
+.. code-block:: yaml
 
   - name: Data
     seq: 0
@@ -159,7 +161,9 @@ file ``file.yaml`` contents:
 Templates
 ~~~~~~~~~
 
-Yaml merge nodes can be used to create message templates::
+Yaml merge nodes can be used to create message templates:
+
+.. code-block:: yaml
 
   - name: Data
     data: &body-template # Create yaml anchor
@@ -177,7 +181,9 @@ Yaml merge nodes can be used to create message templates::
       f1: [10, 20, 30, 40]
 
 If only a subset of keys is needed then it can be defined in any unused subtree of the message (for
-example ``template``) and then referenced in ``data``::
+example ``template``) and then referenced in ``data``:
+
+.. code-block:: yaml
 
   - name: Data
     template: &body-template

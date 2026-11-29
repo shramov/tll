@@ -53,9 +53,7 @@ relative time can be requested.
 Examples
 --------
 
-Generate message every second
-
-::
+Generate message every second::
 
   timer://;interval=1s
 

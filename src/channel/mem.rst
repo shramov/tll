@@ -41,9 +41,7 @@ channel, format same as for ``scheme`` parameter, loaded in init.
 Examples
 --------
 
-Create pair of ``mem://`` channels:
-
-::
+Create pair of ``mem://`` channels::
 
     mem://;size=256kb;name=mem-master
     mem://;master=mem-master

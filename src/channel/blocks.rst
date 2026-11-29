@@ -35,18 +35,18 @@ Blocks protocol
 Blocks protocol is used in stream server for aggregated data storage. Channel implementing this
 protocol should comply with following requirements:
 
- - provide ``Block`` control message with ``type`` fixed string field, create new data block when
-   this message is posted.
- - export ``seq`` variable in config info with seq number of last available data message in writer.
-   Writer does not need to remember not yet processed data messages between close and open calls,
-   stream server feeds it with data starting from ``seq`` until last message in linear storage.
- - support ``block`` and ``block-type`` open parameters for reader. When reader is opened it should
-   provide data messages and close when they are finished. Export ``seq`` and ``seq-begin``
-   variables:
+- provide ``Block`` control message with ``type`` fixed string field, create new data block when
+  this message is posted.
+- export ``seq`` variable in config info with seq number of last available data message in writer.
+  Writer does not need to remember not yet processed data messages between close and open calls,
+  stream server feeds it with data starting from ``seq`` until last message in linear storage.
+- support ``block`` and ``block-type`` open parameters for reader. When reader is opened it should
+  provide data messages and close when they are finished. Export ``seq`` and ``seq-begin``
+  variables:
 
-    * ``seq-begin`` as a first seq number of aggregated data block. If block is empty -
-      ``-1`` is used to signal that there is no data.
-    * ``seq`` - last seq number of aggregated data block.
+  * ``seq-begin`` as a first seq number of aggregated data block. If block is empty -
+    ``-1`` is used to signal that there is no data.
+  * ``seq`` - last seq number of aggregated data block.
 
 Init parameters
 ~~~~~~~~~~~~~~~
@@ -92,7 +92,7 @@ File format
 File is stored as yaml list of dicts with two fields, ``seq`` and ``type``, following file has 3
 data points:
 
-::
+.. code-block:: yaml
 
   - { seq: 10, type: default }
   - { seq: 20, type: default }

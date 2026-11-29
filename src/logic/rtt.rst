@@ -8,7 +8,7 @@ tll-logic-rtt
 Synopsis
 --------
 
-::
+.. code-block:: yaml
 
     tll.proto: rtt
     payload: <size>
@@ -55,10 +55,11 @@ Output scheme
 One each received message RTT logic ``Data`` message that can be sent into ``quantile://`` logic
 (see ``tll-logic-quantile(7)``). In simple cases (RTT greater then ~10us and large number of
 messages, where time introduced by calculating and printing are does not affect even 99 quantile) it
-can be connected directly into ``input`` of quantile logic::
+can be connected directly into ``input`` of quantile logic:
+
+.. code-block:: yaml
 
   processor.objects:
-  ...
     rtt:
       init: rtt://
       channels: {timer: rtt-timer, output: output, input: input}
@@ -66,13 +67,13 @@ can be connected directly into ``input`` of quantile logic::
     quantile:
       init: quantile://;quantile=50,90,95
       channels: {input: rtt, timer: quantile-timer}
-    ...
 
 But preferred way is to place ``quantile`` into separate worker, normally where ``stat://`` logic
-lives, and feed it via pair of memory rings::
+lives, and feed it via pair of memory rings:
+
+.. code-block:: yaml
 
   processor.objects:
-  ...
     rtt:
       init: rtt://
       channels: {timer: rtt-timer, output: output, input: input, result: rtt-mem}
@@ -87,7 +88,6 @@ lives, and feed it via pair of memory rings::
       worker: stat
       init: quantile://;quantile=50,90,95
       channels: {input: quantile-mem, timer: stat-timer}
-    ...
 
 Examples
 --------

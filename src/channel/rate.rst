@@ -79,10 +79,10 @@ Control messages
 
 In output mode channel two messages are used to signal bucket state:
 
-  - ``WriteFull``: generated when bucket is empty and next post is not possible.
+- ``WriteFull``: generated when bucket is empty and next post is not possible.
 
-  - ``WriteReady``: generated after at least one token appears in the bucket and next post is
-    possible.
+- ``WriteReady``: generated after at least one token appears in the bucket and next post is
+  possible.
 
 Child channel control scheme is extended with theese messaages.
 
@@ -90,16 +90,12 @@ Examples
 --------
 
 Read from the file with average speed of ``16kbit`` and maximum burst size of ``8kbit`` + one
-message size:
-
-::
+message size::
 
     rate+file://file.dat;speed=16kbit;max-window=8kbit;dir=in
 
 Send message with the speed of 0.1 byte per second (and wait for 10 seconds before first message can
-be posted):
-
-::
+be posted)::
 
     rate+null://;speed=1b;interval=10s;initial=0b;max-window=4b
 

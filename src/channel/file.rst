@@ -63,9 +63,9 @@ file. Without this non-zero option file can not be read in ``mmap`` mode. Used o
 
 ``compression={none|lz4}`` (default ``none``) - compression method:
 
- - ``none`` - compression is disabled
- - ``lz4`` - lz4 compression in streaming mode, when message is appended message to the block
-   its current content is used for compression.
+- ``none`` - compression is disabled
+- ``lz4`` - lz4 compression in streaming mode, when message is appended message to the block
+  its current content is used for compression.
 
 ``version={0|1|stable}`` (default ``stable``, alias for ``0``) - file format version. Version 1
 introduces marker bit in the frame so files can be used for IPC, when one process writes data and
@@ -75,10 +75,10 @@ others are reading, version 0 does not support multiprocess communication due to
 meta is written only when file is created schema and attributes are ignored when appending. For
 attribute with name ``a`` lookup priority is following:
 
- - open parameter ``file.attribute.a``
- - open parameter ``attribute.a``
- - init parameter ``file.attribute.a``
- - init parameter ``attribute.a``
+- open parameter ``file.attribute.a``
+- open parameter ``attribute.a``
+- init parameter ``file.attribute.a``
+- init parameter ``attribute.a``
 
 Read init parameters
 ^^^^^^^^^^^^^^^^^^^^
@@ -88,11 +88,11 @@ Following init parameters are used only for reading channel (``dir=r``):
 ``autoclose=<bool>`` (default ``yes``) - close file when last message is read.
 ``end-of-data={once|many|before-close}`` (default ``once``) - when to generate ``EndOfData`` message:
 
-  - ``once``: only one ``EOD`` is produced when the file reaches the end for the first time; when new data is
-    consumed entirely, no new control message is produced;
-  - ``many``: produce ``EOD`` each time there is no new data in the file;
-  - ``before-close``: produce ``EOD`` before close when autoclose is enabled, otherwise same as
-    ``once``.
+- ``once``: only one ``EOD`` is produced when the file reaches the end for the first time; when new data is
+  consumed entirely, no new control message is produced;
+- ``many``: produce ``EOD`` each time there is no new data in the file;
+- ``before-close``: produce ``EOD`` before close when autoclose is enabled, otherwise same as
+  ``once``.
 
 Open parameters
 ~~~~~~~~~~~~~~~
@@ -105,9 +105,9 @@ mode.
 
 ``mode={seq|last|end}`` (default ``seq``) - open mode:
 
-  - ``seq`` open from message seq number given in ``seq`` parameter
-  - ``last`` read last message from the file
-  - ``end`` skip all messages, wait for new data posted into the file
+- ``seq`` open from message seq number given in ``seq`` parameter
+- ``last`` read last message from the file
+- ``end`` skip all messages, wait for new data posted into the file
 
 ``seq=<UNSIGNED>`` - start reading from specified ``SEQ``, if missing - read from file start. Only
 in read mode. Ignored in modes other then ``seq``.
@@ -136,23 +136,19 @@ Config variables
 
 File channel exposes following variables in its config info subtree:
 
- - ``seq`` - seq number of last message, -1 for empty files
- - ``seq-begin`` - seq number of first message, -1 for empty files
- - ``block`` - block size with suffix, for example ``1mb``
- - ``compression`` - file compression mode, same as ``compression`` init parameter
+- ``seq`` - seq number of last message, -1 for empty files
+- ``seq-begin`` - seq number of first message, -1 for empty files
+- ``block`` - block size with suffix, for example ``1mb``
+- ``compression`` - file compression mode, same as ``compression`` init parameter
 
 Examples
 --------
 
-Create file channel with block size of ``512kb`` and 2 blocks of empty space in the end:
-
-::
+Create file channel with block size of ``512kb`` and 2 blocks of empty space in the end::
 
     file:///tmp/file.dat;block=512kb;extra-space=1mb
 
-Read file using ``mmap`` and without autoclose:
-
-::
+Read file using ``mmap`` and without autoclose::
 
     file://tmp/file.dat;io=mmap;autoclose=no
 

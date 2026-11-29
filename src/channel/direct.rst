@@ -40,11 +40,11 @@ inherits full control scheme from master, with all emulated parts merged into it
 control schemes are merged with one given in ``scheme-contorl`` option. ``LIST`` is composed of
 following values:
 
-  - ``tcp-client`` - TCP client, ``WriteFull`` and ``WriteReady`` messages (see
-    ``tcp-channel-tcp(7)``)
-  - ``tcp-server`` - TCP sever, client scheme extended with ``Connect`` and ``Disconnect`` messages
-  - ``stream-server`` - Stream server, ``Block`` message (see ``tcp-channel-stream(7)``)
-  - ``stream-client`` - Stream client, ``Online`` message
+- ``tcp-client`` - TCP client, ``WriteFull`` and ``WriteReady`` messages (see
+  ``tcp-channel-tcp(7)``)
+- ``tcp-server`` - TCP sever, client scheme extended with ``Connect`` and ``Disconnect`` messages
+- ``stream-server`` - Stream server, ``Block`` message (see ``tcp-channel-stream(7)``)
+- ``stream-client`` - Stream client, ``Online`` message
 
 ``notify-state=<bool>`` - default ``no``, only for master: generate control messages for slave state
 changes.
@@ -63,9 +63,7 @@ Examples
 --------
 
 Create pair of direct channels to emulate TCP server in tests, master gets notifications for slave
-state changes:
-
-::
+state changes::
 
     direct://;name=direct-master;notify-state=yes;emulate-control=tcp-server
     direct://;master=direct-master

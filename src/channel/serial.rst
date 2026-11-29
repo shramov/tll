@@ -36,9 +36,7 @@ disabled in processor, then all channels are automatically created with ``fd=no`
 Examples
 --------
 
-Read data from USB serial device with baud rate 19200, 8 data bits
-
-::
+Read data from USB serial device with baud rate 19200, 8 data bits::
 
     serial:///dev/ttyUSB0;speed=19200;data=8
 

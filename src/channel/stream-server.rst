@@ -108,9 +108,7 @@ contains ``Rotate`` message that is used to start new file.
 Examples
 --------
 
-Basic stream server that is using Unix sockets:
-
-::
+Basic stream server that is using Unix sockets::
 
     stream+pub+tcp://./online.sock;request=tcp://./request.sock;storage=file://file.dat;mode=server
 
@@ -129,7 +127,7 @@ localhost addresss ``::1`` and ports 5555 and 5556:
     scheme: yaml://scheme.yaml
 
 Initialize storage (if it is empty) and create first block with non-zeroed message (it has
-``header`` with field ``f0`` and ``f1`` top level field).
+``header`` with field ``f0`` and ``f1`` top level field):
 
 .. code-block:: yaml
 

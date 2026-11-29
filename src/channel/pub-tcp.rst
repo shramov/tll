@@ -54,7 +54,7 @@ Examples
 
 Create pub server with ``1mb`` buffer and attach client to it:
 
-::
+.. code-block:: yaml
 
   server:
     pub+tcp:///tmp/pub.ring;mode=server;size=1mb

@@ -54,27 +54,27 @@ Open parameters
 
 ``mode={online|initial|seq|seq-data|block|last}`` - mandatory parameter, no default value
 
- - ``online`` - do not request any data from the server, similar to online channel client.
+- ``online`` - do not request any data from the server, similar to online channel client.
 
- - ``initial`` - request initial dataset from the server, either last block or linear history,
-   depending on server settings. If server has no data - wait for first message and report online
-   after it.
+- ``initial`` - request initial dataset from the server, either last block or linear history,
+  depending on server settings. If server has no data - wait for first message and report online
+  after it.
 
- - ``seq`` - additional mandatory ``seq=<unsigned>`` parameter, request linear history starting from
-   ``seq``. However if there is gap in the stream user can receive first message with seq greater
-   then requested. For example ``open: {mode: seq, seq: 100}`` will request data starting from seq
-   100.
+- ``seq`` - additional mandatory ``seq=<unsigned>`` parameter, request linear history starting from
+  ``seq``. However if there is gap in the stream user can receive first message with seq greater
+  then requested. For example ``open: {mode: seq, seq: 100}`` will request data starting from seq
+  100.
 
- - ``seq-data`` - same as ``seq`` but requested seq is incremented by 1, so last received message
-   seqence number can be substituted. For example ``open: {mode: seq-data, seq: 100}`` will request
-   data starting from seq 101.
+- ``seq-data`` - same as ``seq`` but requested seq is incremented by 1, so last received message
+  seqence number can be substituted. For example ``open: {mode: seq-data, seq: 100}`` will request
+  data starting from seq 101.
 
- - ``block`` - additional mandatory ``block=<unsigned>`` and optional ``block-type=<string>`` (default
-   ``default``) parameters. Request block number ``block`` from the server and linear history after
-   it's end up to last messages, for example ``open: {mode: block, block: 1, block-type: hour}``
+- ``block`` - additional mandatory ``block=<unsigned>`` and optional ``block-type=<string>`` (default
+  ``default``) parameters. Request block number ``block`` from the server and linear history after
+  it's end up to last messages, for example ``open: {mode: block, block: 1, block-type: hour}``
 
- - ``last`` - request last message from the server, same as opening in ``seq`` mode with seq number
-   of last available message.
+- ``last`` - request last message from the server, same as opening in ``seq`` mode with seq number
+  of last available message.
 
 Control messages
 ----------------
@@ -104,9 +104,7 @@ the end of block. If they are same this indicates that aggregated part is empty.
 Examples
 --------
 
-Basic stream client that is using Unix sockets:
-
-::
+Basic stream client that is using Unix sockets::
 
     stream+pub+tcp://./online.sock;request=tcp://./request.sock
 

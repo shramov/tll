@@ -32,11 +32,11 @@ is opened so old clients can not see new data.
 
 ``mode={client | server | pub-client | sub-server}``, default ``client`` - channel mode.
 
- - ``client`` - subscribe client, opens file in readonly mode and watches for new messages.
- - ``server`` - publish server, creates new file and pushes messages into it.
- - ``pub-client`` - publish client, opens existing file and pushes messages into it
- - ``sub-server`` - subscribe server, creates file for publisher and watches it for messages,
-   unlinks it on close.
+- ``client`` - subscribe client, opens file in readonly mode and watches for new messages.
+- ``server`` - publish server, creates new file and pushes messages into it.
+- ``pub-client`` - publish client, opens existing file and pushes messages into it
+- ``sub-server`` - subscribe server, creates file for publisher and watches it for messages,
+  unlinks it on close.
 
 ``memory-file=<string>`` default empty, only for server - filename for a ring buffer, if not
 specified - use memfd. If not supportend on current platform - emulate it with temporary file that
@@ -68,7 +68,7 @@ Examples
 
 Create pub server with ``1mb`` buffer and attach client to it:
 
-::
+.. code-block:: yaml
 
   server:
     pub+mem:///tmp/pub.ring;mode=server;size=1mb

@@ -37,9 +37,7 @@ processing loop in different scenarios.
 Examples
 --------
 
-Generate stream of messages with id 10 of size 256:
-
-::
+Generate stream of messages with id 10 of size 256::
 
     zero://;size=256b;msgid=10
 

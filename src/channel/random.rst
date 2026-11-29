@@ -27,9 +27,9 @@ from uniform integer generator in range ``[min, max]`` (including both ``min`` a
 
 ``data-mode={seq|random|pattern}`` (default ``seq``) - how to fill payload:
 
- - ``seq`` - sequential data, N-th byte will be ``N % 256``;
- - ``pattern`` - fill data with repeated 64 bit pattern (by default ``0``);
- - ``random`` - fill data with random data.
+- ``seq`` - sequential data, N-th byte will be ``N % 256``;
+- ``pattern`` - fill data with repeated 64 bit pattern (by default ``0``);
+- ``random`` - fill data with random data.
 
 ``pattern=<uint64>`` (default ``0``) - 64 bit pattern used to fill payload in ``pattern`` data mode.
 
@@ -40,12 +40,14 @@ However size is not checked.
 Examples
 --------
 
-Generate message with random body and fixed size each second: ::
+Generate message with random body and fixed size each second::
 
     random+timer://;interval=1s;min=1kb;max=1kb;data-mode=random
 
 Generate 100kbit data stream with message size from 200 to 500 bytes filled with pattern (parameters
-in processor format): ::
+in processor format):
+
+.. code-block:: yaml
 
   init:
     tll.proto: rate+random+zero

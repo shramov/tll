@@ -31,9 +31,7 @@ This channel has no specific parameters other then common ones described in
 Examples
 --------
 
-Create channel that consumes everything and generates nothing:
-
-::
+Create channel that consumes everything and generates nothing::
 
     null://
 

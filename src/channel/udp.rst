@@ -40,14 +40,14 @@ port so can get only replies.
 ``frame={none|std|short|...}`` (default ``std``) - select framing mode (size is filled in outgoing
 messages but ignored in incoming):
 
-  - ``none`` - disable framing, each chunk of data is passed to user as it is received, output is sent
-    without any modification.
-  - ``std`` or ``l4m4s8`` - "standard" frame, 4 bytes of message size, 4 bytes of message id, 8
-    bytes of message sequence number. Incoming data is accumulated until full message is available.
-    Output is prefixed with the frame.
-  - ``short`` or ``l2m2s8`` - short frame, uint16 size, int16 msgid, int64 seq
-  - ``seq32`` or ``s4`` but size includes 4 bytes of frame. Output is not prefixed in
-    post, input is returned with non stripped frame.
+- ``none`` - disable framing, each chunk of data is passed to user as it is received, output is sent
+  without any modification.
+- ``std`` or ``l4m4s8`` - "standard" frame, 4 bytes of message size, 4 bytes of message id, 8
+  bytes of message sequence number. Incoming data is accumulated until full message is available.
+  Output is prefixed with the frame.
+- ``short`` or ``l2m2s8`` - short frame, uint16 size, int16 msgid, int64 seq
+- ``seq32`` or ``s4`` but size includes 4 bytes of frame. Output is not prefixed in
+  post, input is returned with non stripped frame.
 
 ``timestamping=<bool>`` (default ``no``) - enable hardware (if possible) timestamping, for each
 incoming message ``msg->time`` is filled with timestamp got from kernel. This time is usually
@@ -96,15 +96,12 @@ Time is defined as ``duration`` so it can not be compared directly to system tim
 Examples
 --------
 
-Create UDP client with unix socket, / symbol is found in host so address family option is not needed
-
-::
+Create UDP client with unix socket, / symbol is found in host so address family option is not
+needed::
 
     udp:///tmp/tcp.sock;mode=client
 
-Subscribe to multicast group ``224.0.0.1`` limited to source address ``1.2.3.4``:
-
-::
+Subscribe to multicast group ``224.0.0.1`` limited to source address ``1.2.3.4``::
 
     mudp://224.0.0.1:5555;source=1.2.3.4;mode=server
 
@@ -115,4 +112,3 @@ See also
 
 ..
     vim: sts=4 sw=4 et tw=100
-

@@ -8,7 +8,7 @@ tll-logic-forward
 Synopsis
 --------
 
-::
+.. code-block:: yaml
 
     tll.proto: forward
     tll.channel.input: <input-list>
@@ -41,7 +41,7 @@ Examples
 
 Echo back everything client has sent to tcp server:
 
-::
+.. code-block:: yaml
 
   processor.module:
     - module: tll-logic-forward
@@ -54,7 +54,9 @@ Echo back everything client has sent to tcp server:
       init: tcp://*:2222;mode=server;frame=none;dump=frame;af=ipv4
       depends: forward
 
-Duplicate data into several outputs::
+Duplicate data into several outputs:
+
+.. code-block:: yaml
 
   processor.objects:
     forward:

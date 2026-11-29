@@ -8,7 +8,7 @@ tll-logic-quantile
 Synopsis
 --------
 
-::
+.. code-block:: yaml
 
     tll.proto: quantile
     skip: <int>
@@ -64,7 +64,9 @@ Output scheme
 On each timer tick for each unique tag logic generates local and global ``Page`` messages same as in
 ``tll-logic-stat(7)``. Global one can be ommited if ``skip`` parameter is used and there is not
 enought data. Page name field has format ``{node}/{local|global}/{tag}`` where ``node`` is taken
-from init parameters. Fields list match ``quantile`` parameter. Example dump looks like this::
+from init parameters. Fields list match ``quantile`` parameter. Example dump looks like this:
+
+.. code-block:: yaml
 
   node: "quantile"
   name: "test/local/tcp"
@@ -92,7 +94,9 @@ from init parameters. Fields list match ``quantile`` parameter. Example dump loo
 Examples
 --------
 
-Calculate quantiles in separate worker each second and write them into the file::
+Calculate quantiles in separate worker each second and write them into the file:
+
+.. code-block:: yaml
 
   processor.module:
     - module: tll-logic-stat

@@ -38,8 +38,8 @@ Each channel type has parameter prefix that in most cases is equal to protocol s
 for ``tcp://`` normal channel and ``lua`` for ``lua+`` prefix channel). Parameter lookup is
 performed in the following order:
 
-  - ``prefix.name`` and then ``name`` from initialization dictionary
-  - ``prefix.name`` from context-wide defaults
+- ``prefix.name`` and then ``name`` from initialization dictionary
+- ``prefix.name`` from context-wide defaults
 
 Prefixed form can be used to pass common parameter to specific part of channel chain, for example
 for ``lua+file://`` filter channel, where ``lua+`` has ``file`` child, ``file.dump=yes`` enables
@@ -73,29 +73,30 @@ gigabytes
 
 ``scheme`` scheme url that is loaded through channel context:
 
-  - normal scheme url, like ``yaml://file.yaml``, ``yamls://{inline-yaml}`` or
-    ``yamls+gz://COMPRESSED..``
-  - scheme hash of already loaded scheme: ``sha256://HASH``
-  - reference to another channel with optional type: ``channel://name[:type]``. Type may be one of
-    predefinded values ``data``, ``control``, ``state`` and ``channel`` for corresponding
-    ``TLL_MESSAGE_*`` message types (``state`` and ``channel`` types does not have scheme for now
-    but this can change in the future) or user defined tag. User defined tags are resolved by lookup
-    in channel config, variable ``scheme-tag-map.{type}`` is converted to integer value and passed
-    to ``tll_channel_scheme`` call.
+- normal scheme url, like ``yaml://file.yaml``, ``yamls://{inline-yaml}`` or
+  ``yamls+gz://COMPRESSED..``
+- scheme hash of already loaded scheme: ``sha256://HASH``
+- reference to another channel with optional type: ``channel://name[:type]``. Type may be one of
+  predefinded values ``data``, ``control``, ``state`` and ``channel`` for corresponding
+  ``TLL_MESSAGE_*`` message types (``state`` and ``channel`` types does not have scheme for now
+  but this can change in the future) or user defined tag. User defined tags are resolved by lookup
+  in channel config, variable ``scheme-tag-map.{type}`` is converted to integer value and passed
+  to ``tll_channel_scheme`` call.
 
 ``url`` set of initialization parameters, mostly used for child channels. Can be specified in three
 different ways:
 
-  * scalar url string value: ``param=null://``, since ``;`` is not escaped it is not possible to
-    use this variant to embed list of parameters inside other string url. Yaml configuration is not
-    converted to intermediate string so it's ok to pass longer values: ``param: null://;stat=yes``
-  * broken down parameters url: ``param.tll.proto=null;param.stat=yes`` or config equivalent
-    ``param: {tll.proto: null, stat: yes}`` with two special keys:
+* scalar url string value: ``param=null://``, since ``;`` is not escaped it is not possible to
+  use this variant to embed list of parameters inside other string url. Yaml configuration is not
+  converted to intermediate string so it's ok to pass longer values: ``param: null://;stat=yes``
+* broken down parameters url: ``param.tll.proto=null;param.stat=yes`` or config equivalent
+  ``param: {tll.proto: null, stat: yes}`` with two special keys:
 
-    - ``tll.proto`` specifies protocol
-    - ``tll.host`` is either string or subtree for host part of the url.
-  * mixed variant: ``param: {url: null://, stat: yes}`` or in string variant
-    ``param.url=null://;param.stat=yes``
+  - ``tll.proto`` specifies protocol
+  - ``tll.host`` is either string or subtree for host part of the url.
+
+* mixed variant: ``param: {url: null://, stat: yes}`` or in string variant
+  ``param.url=null://;param.stat=yes``
 
 Common parameters
 -----------------
@@ -110,11 +111,11 @@ or average time used for post.
 
 ``dump={no|yes|frame|auto|scheme|text+hex}`` log every sent and received message
 
- - ``no`` disable logging
- - ``yes`` or ``auto`` log unpacked message body if scheme is available, hex otherwise
- - ``frame`` log only meta information - size, msgid, address and body size
- - ``scheme`` (deprecated) - always try to log unpacked message body
- - ``text+hex`` log body hex side by side printable part like normal hexdump tools
+- ``no``: disable logging
+- ``yes`` or ``auto``: log unpacked message body if scheme is available, hex otherwise
+- ``frame``: log only meta information - size, msgid, address and body size
+- ``scheme`` (deprecated): always try to log unpacked message body
+- ``text+hex``: log body hex side by side printable part like normal hexdump tools
 
 If full message logging is enabled (with or without scheme) body is written into logs which can leak
 sensitive fields like passwords. However formatting function respects ``tll.secret: yes`` field
@@ -136,9 +137,9 @@ cases it should not be specified manualy.
 Examples
 --------
 
-Simple parameter string:
+Simple parameter string::
 
-``null://;name=null``
+  null://;name=null
 
 Complex channel with mixed syntax and parameter prefixes (``lua.dump`` and ``yaml.dump``) to enable
 dump both for parent and child channels, ``code`` parameter is using yaml literal syntax to preserve

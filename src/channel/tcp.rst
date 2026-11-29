@@ -52,16 +52,16 @@ so connecting to two different servers from one port is possible, but not to one
 
 ``frame={none|std|short|...}`` (default ``std``) - select framing mode:
 
-  - ``none`` - disable framing, each chunk of data is passed to user as it is received, output is sent
-    without any modification.
-  - ``std`` or ``l4m4s8`` - "standard" frame, 4 bytes of message size, 4 bytes of message id, 8
-    bytes of message sequence number. Incoming data is accumulated until full message is available.
-    Output is prefixed with the frame.
-  - ``short`` or ``l2m2s8`` - short frame, uint16 size, int16 msgid, int64 seq
-  - ``tiny`` or ``l2m2s4`` - short frame, uint16 size, int16 msgid, int32 seq
-  - ``size32`` or ``l4`` - only size is transfered, uint32 size, no msgid or seq
-  - ``bson`` - same as ``size32`` but size includes 4 bytes of frame. Output is not prefixed in
-    post, input is returned with non stripped frame.
+- ``none`` - disable framing, each chunk of data is passed to user as it is received, output is sent
+  without any modification.
+- ``std`` or ``l4m4s8`` - "standard" frame, 4 bytes of message size, 4 bytes of message id, 8
+  bytes of message sequence number. Incoming data is accumulated until full message is available.
+  Output is prefixed with the frame.
+- ``short`` or ``l2m2s8`` - short frame, uint16 size, int16 msgid, int64 seq
+- ``tiny`` or ``l2m2s4`` - short frame, uint16 size, int16 msgid, int32 seq
+- ``size32`` or ``l4`` - only size is transfered, uint32 size, no msgid or seq
+- ``bson`` - same as ``size32`` but size includes 4 bytes of frame. Output is not prefixed in
+  post, input is returned with non stripped frame.
 
 ``listen-backlog=<unsigned>`` (default ``10``, only in server mode) - set maximum length of
 pending connections queue (see ``listen(2)`` manual).
@@ -78,11 +78,11 @@ feature is supporeted only on Linux.
 
 ``protocol={tcp|mptcp|sctp}`` (default ``tcp``) - choose specific IP protocol:
 
-  - ``tcp`` - default TCP mode
-  - ``mptcp`` - enable Multipath TCP if available. Fallback to TCP occures for Unix sockets or when
-    ``IPPROTO_MPTCP`` constant is not available for target platform. On Linux it is always defined
-    (even if not available from included headers).
-  - ``sctp`` - use SCTP (see ``sctp(7)``) in TCP-like mode, not available for UNIX-sockets
+- ``tcp`` - default TCP mode
+- ``mptcp`` - enable Multipath TCP if available. Fallback to TCP occures for Unix sockets or when
+  ``IPPROTO_MPTCP`` constant is not available for target platform. On Linux it is always defined
+  (even if not available from included headers).
+- ``sctp`` - use SCTP (see ``sctp(7)``) in TCP-like mode, not available for UNIX-sockets
 
 ``sndbuf=<size>`` (default ``0b``) - if not zero set kernel send buffer size (``SO_SNDBUF``, see
 ``socket(7)``), for format see ``tll-channel-common(7)``.
@@ -138,17 +138,15 @@ If ``Disconnect`` message is posted then connection with specified address is cl
 
 Both server and client use two additonal messages are used to signal buffer state:
 
-  - ``WriteFull``: generated when write buffer is full (next post will buffer or return ``EAGAIN``
-    if no buffer space is available).
+- ``WriteFull``: generated when write buffer is full (next post will buffer or return ``EAGAIN``
+  if no buffer space is available).
 
-  - ``WriteReady``: generated after buffer is flushed and new data can be posted.
+- ``WriteReady``: generated after buffer is flushed and new data can be posted.
 
 Examples
 --------
 
-Create TCP client with unix socket, / symbol is found in address so address family option is not needed
-
-::
+Create TCP client with unix socket, / symbol is found in address so address family option is not needed::
 
     tcp:///tmp/tcp.sock;mode=client
 
