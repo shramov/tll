@@ -49,8 +49,13 @@ def run(cfg):
     p = Processor(cfg, context=context)
     p.open()
 
-    signal.signal(signal.SIGINT, lambda *a: p.close())
-    signal.signal(signal.SIGTERM, lambda *a: p.close())
+    log = tll.logger.Logger("tll.processor")
+    def sighandler(sig, _):
+        log.info("Termination signal received, closing")
+        p.close()
+
+    signal.signal(signal.SIGINT, sighandler)
+    signal.signal(signal.SIGTERM, sighandler)
 
     threads = []
     for w in p.workers:
