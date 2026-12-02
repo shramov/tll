@@ -149,6 +149,7 @@ rules of object polling and processing:
 Workers are declared implicitly with ``worker`` keyword in object definition, without keyword
 ``default`` worker is assumed. Worker parameters are defined in ``processor.worker.{name}`` subtree:
 
+- ``stat: <bool>``, default ``no``: enable worker statistics (see Statistics_ for list of fields).
 - ``cpu: <list>``, default empty: bind worker thread to the specified list of CPU cores using
   ``sched_setaffinity(2)`` call (list of core indices is converted internally into bitmask).
   Initialization (therefore resource allocation) and processing of all objects in this worker will
@@ -250,6 +251,17 @@ Processor exports following stat variables:
 - ``mem/b``: total memory used in bytes
 - ``state``: number of state transitions of objects
 - ``error``: number of ``Error`` state transitions of objects
+
+Each worker gathers its own set of variables:
+
+- ``step``: number of loop steps
+- ``poll/ns``: time spent in system poll function (``epoll``, ``kqueue``), not updated if polling is
+  disabled
+- ``state``: number of state transitions of objects in this worker
+- ``error``: number of ``Error`` state transitions of objects in this worker
+
+If stat is needed on all workers then processor defaults should be used:
+``processor.defaults.tll.worker.stat: yes``
 
 Examples
 --------
