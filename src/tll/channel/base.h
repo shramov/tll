@@ -354,11 +354,16 @@ class Base
 			if (auto r = _scheme_load(*_scheme_url); r)
 				return state_fail(r, "Failed to load data scheme");
 		}
+		auto guard = state_guard();
 		auto r = static_cast<ChannelT *>(this)->_open(cfg);
-		if (r)
-			state(state::Error);
-		else if (ChannelT::open_policy() == OpenPolicy::Auto)
-			state(state::Active);
+		if (r) {
+			// Set if no changes happened or single transition to Active
+			if (!guard || (!guard.changed(1) && state() == state::Active))
+				state(state::Error);
+		} else if (ChannelT::open_policy() == OpenPolicy::Auto) {
+			if (!guard) // Set Active only if no other state changes happened
+				state(state::Active);
+		}
 		return r;
 	}
 

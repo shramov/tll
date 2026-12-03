@@ -906,3 +906,19 @@ TEST(Channel, Edge)
 		ASSERT_EQ(count, 2 * loops.size());
 	}
 }
+
+TEST(Channel, PrefixClose)
+{
+	auto cfg = tll::Config();
+	auto ctx = tll::channel::Context(cfg);
+
+	ASSERT_EQ(ctx.reg(&Prefix::impl), 0);
+
+	auto c = ctx.channel("prefix+file:///nonexistent;name=prefix");
+	ASSERT_NE(c.get(), nullptr);
+
+	c->callback_add([](const tll_channel_t *, const tll_msg_t *m, void * user) -> int { if (m->msgid == tll::state::Error) static_cast<tll::Channel *>(user)->close(); return 0; }, c.get(), TLL_MESSAGE_MASK_STATE);
+
+	ASSERT_NE(c->open(), 0);
+	ASSERT_EQ(c->state(), tll::state::Closed);
+}
