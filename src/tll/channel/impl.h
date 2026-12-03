@@ -196,6 +196,20 @@ static inline int tll_channel_callback(const tll_channel_internal_t * in, const 
 	return 0;
 }
 
+static inline void tll_channel_internal_set_dcaps(tll_channel_internal_t * in, unsigned caps, unsigned mask)
+{
+	unsigned old = in->dcaps;
+	caps &= mask;
+	if ((old & mask) == caps)
+		return;
+	in->dcaps ^= (old & mask) ^ caps;
+	tll_logger_printf(in->logger, TLL_LOGGER_TRACE, "Update caps: 0x%02x + 0x%02x -> 0x%02x", old, caps, in->dcaps);
+	tll_msg_t msg = {.type = TLL_MESSAGE_CHANNEL, .msgid = TLL_MESSAGE_CHANNEL_UPDATE};
+	msg.data = &old;
+	msg.size = sizeof(old);
+	tll_channel_callback(in, &msg);
+}
+
 #ifdef __cplusplus
 } // extern "C"
 #endif//__cplusplus

@@ -534,16 +534,7 @@ class Base
 
 	void _update_dcaps(unsigned caps, unsigned mask)
 	{
-		caps &= mask;
-		auto old = internal.dcaps;
-		if ((old & mask) == caps)
-			return;
-		internal.dcaps ^= (old & mask) ^ caps;
-		_log.trace("Update caps: {:02b} + {:02b} -> {:02b}", old, caps, internal.dcaps);
-		tll_msg_t msg = {.type = TLL_MESSAGE_CHANNEL, .msgid = TLL_MESSAGE_CHANNEL_UPDATE};
-		msg.data = &old;
-		msg.size = sizeof(old);
-		_callback(msg);
+		tll_channel_internal_set_dcaps(&internal, caps, mask);
 	}
 
 	int _update_fd(int fd)
