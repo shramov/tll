@@ -10,6 +10,7 @@
 #include "tll/compat/filesystem.h"
 
 #include "tll/channel/base.h"
+#include "tll/channel/defer.h"
 #include "tll/channel/logic.h"
 #include "tll/channel/prefix.h"
 #include "tll/channel/reopen.h"
@@ -921,4 +922,83 @@ TEST(Channel, PrefixClose)
 
 	ASSERT_NE(c->open(), 0);
 	ASSERT_EQ(c->state(), tll::state::Closed);
+}
+
+class Defer : public tll::channel::Base<Defer>
+{
+	tll::channel::DeferFunc _defer;
+ public:
+	static constexpr std::string_view channel_protocol() { return "defer"; }
+	static constexpr auto process_policy() { return ProcessPolicy::Custom; }
+
+	int _init(const tll::Channel::Url &cfg, tll::Channel *master)
+	{
+		_defer.init(&internal);
+		return Base::_init(cfg, master);
+	}
+
+	int _open(const tll::ConstConfig &) { return 0; }
+	int _close()
+	{
+		_defer.close();
+		return 0;
+	}
+
+	int _post(const tll_msg_t *msg, int flags)
+	{
+		auto seq = msg->seq;
+		_defer.defer([this, seq]() {
+				tll_msg_t msg { .seq = seq };
+				_callback_data(&msg);
+				return 0;
+		});
+		return 0;
+	}
+
+	int _process(long timeout, int flags)
+	{
+		return _defer.process();
+	}
+};
+
+TLL_DEFINE_IMPL(Defer);
+
+TEST(Channel, Defer)
+{
+	auto cfg = tll::Config();
+	auto ctx = tll::channel::Context(cfg);
+
+	ASSERT_EQ(ctx.reg(&Defer::impl), 0);
+
+	Accum c = { ctx.channel("defer://;name=defer;dump=yes"), TLL_MESSAGE_MASK_DATA };
+	ASSERT_TRUE(c);
+
+	ASSERT_EQ(c->open(), 0);
+	ASSERT_EQ(c->state(), tll::state::Active);
+
+	tll_msg_t msg { .seq = 100 };
+
+	ASSERT_EQ(c->dcaps(), 0);
+	ASSERT_EQ(c->post(&msg), 0);
+	ASSERT_EQ(c->dcaps(), tll::dcaps::Process | tll::dcaps::Pending);
+
+	msg.seq = 200;
+	ASSERT_EQ(c->post(&msg), 0);
+	ASSERT_EQ(c->dcaps(), tll::dcaps::Process | tll::dcaps::Pending);
+
+	ASSERT_EQ(c.result.size(), 0);
+
+	c->process();
+	ASSERT_EQ(c->dcaps(), 0);
+	ASSERT_EQ(c.result.size(), 2);
+	ASSERT_EQ(c.result[0].seq, 100);
+	ASSERT_EQ(c.result[1].seq, 200);
+
+	msg.seq = 300;
+	c->close();
+	ASSERT_EQ(c->open(), 0);
+	ASSERT_EQ(c->dcaps(), 0);
+	c->process();
+	ASSERT_EQ(c->dcaps(), 0);
+	ASSERT_EQ(c.result.size(), 2);
 }

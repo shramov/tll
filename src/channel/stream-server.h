@@ -9,6 +9,7 @@
 #define _TLL_IMPL_CHANNEL_STREAM_SERVER_H
 
 #include "tll/channel/autoseq.h"
+#include "tll/channel/defer.h"
 #include "tll/channel/lastseq.h"
 #include "tll/channel/message-filter.h"
 #include "tll/channel/prefix.h"
@@ -35,6 +36,7 @@ class StreamServer : public tll::channel::LastSeqTx<StreamServer, tll::channel::
 	bool _wait_control = false;
 
 	MessageFilters _filters;
+	tll::channel::DeferTask<tll_addr_t> _defer;
 
 	struct Request
 	{
@@ -87,7 +89,6 @@ class StreamServer : public tll::channel::LastSeqTx<StreamServer, tll::channel::
 	};
 
 	std::map<uint64_t, Client> _clients;
-	std::list<tll_addr_t> _clients_drop;
 
 	int _control_msgid_full = 0;
 	int _control_msgid_ready = 0;
@@ -139,7 +140,10 @@ class StreamServer : public tll::channel::LastSeqTx<StreamServer, tll::channel::
 	}
 
 	int _post(const tll_msg_t *msg, int flags);
-	int _process(long timeout, int flags);
+	int _process(long timeout, int flags)
+	{
+		return _defer.process();
+	}
 
 	int _on_data(const tll_msg_t *msg) { return 0; }
 	int _on_active()
@@ -182,6 +186,7 @@ class StreamServer : public tll::channel::LastSeqTx<StreamServer, tll::channel::
 	int _try_rotate_on_block(const tll::scheme::Message * message, const tll_msg_t * msg);
 
 	int _activate(const tll::ConstConfig &);
+	int _client_cleanup(tll_addr_t);
 };
 
 } // namespace tll::channel

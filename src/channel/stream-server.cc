@@ -44,6 +44,8 @@ int StreamServer::_init(const Channel::Url &url, tll::Channel *master)
 	if (r)
 		return _log.fail(r, "Base channel init failed");
 
+	_defer.init(&internal, [this](auto addr) { return this->_client_cleanup(addr); });
+
 	auto reader = channel_props_reader(url);
 	//auto size = reader.getT<util::Size>("size", 128 * 1024);
 
@@ -307,6 +309,7 @@ int StreamServer::_activate(const tll::ConstConfig &ocfg)
 
 int StreamServer::_close(bool force)
 {
+	_defer.close();
 	_storage_load.reset();
 	_child_open = tll::Config();
 
@@ -737,8 +740,7 @@ int StreamServer::Client::on_storage_state(tll_state_t s)
 	case TLL_STATE_ERROR:
 		state = State::Error;
 		parent->_log.info("Client '{}' from {} storage error, schedule disconnect", name, msg.addr.u64);
-		parent->_clients_drop.push_back(msg.addr);
-		parent->_update_dcaps(dcaps::Process | dcaps::Pending);
+		parent->_defer.defer(msg.addr);
 		break;
 	case TLL_STATE_CLOSING:
 		break;
@@ -754,8 +756,7 @@ int StreamServer::Client::on_storage_state(tll_state_t s)
 		}
 		state = State::Closed;
 		parent->_log.info("Client '{}' from {} storage closed, schedule disconnect", name, msg.addr.u64);
-		parent->_clients_drop.push_back(msg.addr);
-		parent->_update_dcaps(dcaps::Process | dcaps::Pending);
+		parent->_defer.defer(msg.addr);
 		break;
 	case TLL_STATE_OPENING:
 	case TLL_STATE_DESTROY:
@@ -869,23 +870,19 @@ int StreamServer::_request_disconnect(std::string_view name, const tll_addr_t &a
 	return _request->post(&m);
 }
 
-int StreamServer::_process(long timeout, int flags)
+int StreamServer::_client_cleanup(tll_addr_t addr)
 {
-	for (auto addr : _clients_drop) {
-		auto it = _clients.find(addr.u64);
-		if (it == _clients.end())
-			continue;
-		if (it->second.state != Client::State::Closed && it->second.state != Client::State::Error) {
-			_log.debug("Client '{}' from {} not in closing state, do not drop", it->second.name, addr.u64);
-			continue;
-		}
-
-		std::string name = std::move(it->second.name);
-		it->second.reset();
-		_clients.erase(it);
-		_request_disconnect(name, addr);
+	auto it = _clients.find(addr.u64);
+	if (it == _clients.end())
+		return 0;
+	if (it->second.state != Client::State::Closed && it->second.state != Client::State::Error) {
+		_log.debug("Client '{}' from {} not in closing state, do not drop", it->second.name, addr.u64);
+		return 0;
 	}
-	_clients_drop.clear();
-	_update_dcaps(0, dcaps::Process | dcaps::Pending);
+
+	std::string name = std::move(it->second.name);
+	it->second.reset();
+	_clients.erase(it);
+	_request_disconnect(name, addr);
 	return 0;
 }
