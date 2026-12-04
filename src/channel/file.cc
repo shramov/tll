@@ -657,6 +657,12 @@ template <typename TIO>
 int File<TIO>::_shift_block(size_t offset)
 {
 	this->_log.trace("Shift block to 0x{:x}", _io.block_end);
+	if (offset >= _file_size_cache) {
+		if (auto size = _file_size(); size < 0)
+			return -size;
+		else if (offset >= (size_t) size)
+			return EAGAIN;
+	}
 	if (auto r = _io.block(offset); r)
 		return this->_log.fail(r, "Failed to shift block: {}", strerror(r));
 
@@ -681,7 +687,7 @@ ssize_t File<TIO>::_file_size()
 	struct stat stat;
 	auto r = fstat(_io.fd, &stat);
 	if (r < 0)
-		return this->_log.fail(-1, "Failed to get file size: {}", strerror(errno));
+		return this->_log.fail(-errno, "Failed to get file size: {}", strerror(errno));
 	_file_size_cache = stat.st_size;
 	return stat.st_size;
 }

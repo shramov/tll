@@ -701,7 +701,6 @@ def test_open_fix(context, filename, reader, wio, Meta):
         assert data[-1] == 0x00
         assert data[16:-1] == b'\0' * 16
 
-
 def test_attr(context, filename):
     attrs = {f'attribute.{i}': i for i in 'abc'}
     attrs['attribute.a'] = 'aa'
@@ -715,3 +714,27 @@ def test_attr(context, filename):
     r.open()
 
     assert r.config.sub('info.attribute').as_dict() == {i: i * 2 for i in 'abcd'}
+
+def test_mmap_no_empty_block(context, filename):
+    w = context.Channel(f'file://{filename};extra-space=16kb;io=mmap', name='writer', dir='w', block='16kb')
+    w.open()
+
+    for i in range(16):
+        w.post(b'x' * 1024, seq=100 + i)
+    w.close()
+
+    assert filename.stat().st_size == 48 * 1024
+    open(filename, 'ab').truncate(16 * 1024)
+
+    r = context.Channel(f'file://{filename}', name='reader', io='mmap')
+    r.open()
+
+    assert r.config['info.seq'] == '114'
+
+    w.open()
+    assert w.config['info.seq'] == '114'
+    assert filename.stat().st_size == 32 * 1024
+
+    w.post(b'x' * 1024, seq=115)
+    assert w.config['info.seq'] == '115'
+    assert filename.stat().st_size == 48 * 1024
