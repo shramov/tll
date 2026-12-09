@@ -16,6 +16,16 @@ import time
 def asynctll(request):
     return getattr(tll.asynctll, request.param)
 
+@pytest.fixture
+def context():
+    return C.Context()
+
+@pytest.fixture
+def asyncloop(asynctll, context):
+    loop = asynctll.Loop(context=context)
+    yield loop
+    loop.destroy()
+
 def test_asynctll(asynctll):
     with pytest.raises(TLLError): asynctll.Loop(config={'nofd-interval':'xxx', 'poll':'xxx'})
 
@@ -169,3 +179,18 @@ def test_async_mask(asynctll):
         with pytest.raises(TimeoutError): await c.recv(0.001)
 
     loop.run(main(loop))
+
+def test_wrap(asyncloop, context):
+    async def main(asyncloop):
+        raw = context.Channel("zero://;size=1kb;name=zero")
+        raw.open()
+
+        c = asyncloop.wrap(raw)
+
+        m = await c.recv()
+        assert (m.type, len(m.data)) == (m.Type.Data, 1024)
+
+        m = await c.recv()
+        assert (m.type, len(m.data)) == (m.Type.Data, 1024)
+
+    asyncloop.run(main(asyncloop))

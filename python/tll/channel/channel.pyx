@@ -259,6 +259,13 @@ cdef class Channel:
         r._ptr = ptr
         return r
 
+    def _wrap_from(self, c: Channel):
+        if self._ptr != NULL:
+            raise RuntimeError("Can not replace existing channel")
+        self._ptr = (<Channel>(c))._ptr
+        if self._ptr == NULL:
+            raise RuntimeError("Can not wrap NULL channel")
+
     def open(self, params='', **kw):
         cfg = None
         if isinstance(params, Config):

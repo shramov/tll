@@ -54,16 +54,28 @@ class AsyncChannel(C.Channel):
     MASK = C.MsgMask.All ^ C.MsgMask.State
 
     def __init__(self, *a, async_mask=None, **kw):
+        self.MASK = self.MASK if async_mask is None else async_mask
+
         loop = kw.pop(self.LOOP_KEY, None)
         if loop is None:
             raise ValueError("Need {} parameter".format(self.LOOP_KEY))
-        self.MASK = self.MASK if async_mask is None else async_mask
+        elif loop == self.LOOP_KEY:
+            return # Called from wrap
 
         C.Channel.__init__(self, *a, **kw)
+        self._attach(loop)
+
+    def _attach(self, loop):
+        if hasattr(self, '_loop'):
+            raise RuntimeError("Can not replace existing loop")
         self._loop = weakref.ref(loop)
         self._result = self.Entry(loop)
         self._result_state = self.StateEntry(loop)
         self.callback_add(weakref.ref(self), mask=self.MASK | C.MsgMask.State)
+
+    def _scheme_cache_flush(self):
+        C.Channel._scheme(self, self.Type.Data)
+        C.Channel._scheme(self, self.Type.Control)
 
     def __call__(self, c, msg):
         if msg.type == msg.Type.State:
@@ -71,8 +83,7 @@ class AsyncChannel(C.Channel):
             self._result_state.feed(state)
             if state in (C.State.Opening, C.State.Active):
                 # Force cache scheme
-                C.Channel._scheme(self, self.Type.Data)
-                C.Channel._scheme(self, self.Type.Control)
+                self._scheme_cache_flush()
 
             if self.MASK & C.MsgMask.State:
                 self._result.feed(msg.clone())
@@ -157,6 +168,16 @@ class Loop:
         self.asyncchannels.add(c)
         self._loop.add(c)
         return c
+
+    def wrap(self, c: C.Channel, async_mask=None) -> AsyncChannel:
+        r = self.AsyncChannel(None, _pytll_async_loop='_pytll_async_loop', async_mask=async_mask)
+        r._wrap_from(c)
+        r._attach(self)
+        self.asyncchannels.add(r)
+        self._loop.add(r)
+        if r.state in (C.State.Opening, C.State.Active):
+            r._scheme_cache_flush()
+        return r
 
     def channel_add(self, c):
         self.log.debug("Add channel {}", c.name)

@@ -688,3 +688,16 @@ processor.objects:
     assert c.state == c.State.Opening
     c.resume()
     await mock.wait('client', 'Active', timeout=0.1)
+
+@asyncloop_run
+async def test_asyncwrap(asyncloop):
+    mock = Mock(asyncloop, f'''yamls://
+processor.objects:
+  zero.init: zero://;size=1kb
+''')
+    mock.open()
+    await mock.wait_stage('active', 'Active', timeout=0.1)
+
+    c = asyncloop.wrap(mock._context.get('zero'))
+    m = await c.recv()
+    assert (m.type, len(m.data)) == (m.Type.Data, 1024)
