@@ -19,6 +19,8 @@
 #include "tll/processor/loop.h"
 #include "tll/util/ownedmsg.h"
 
+using namespace std::chrono_literals;
+
 class Null : public tll::channel::Base<Null>
 {
  public:
@@ -371,8 +373,6 @@ public:
 
 TEST(Channel, PrefixFail)
 {
-	using namespace std::chrono_literals;
-
 	auto ctx = tll::channel::Context(tll::Config());
 
 	ASSERT_EQ(ctx.reg(&PrefixFail::impl), 0);
@@ -645,7 +645,6 @@ TEST(Channel, ReopenOpenTimeout)
 
 TEST(Channel, ReopenInternal)
 {
-	using namespace std::chrono_literals;
 	using namespace tll::state;
 	using Action = tll::channel::ReopenData::Action;
 
@@ -869,7 +868,6 @@ TEST(Channel, Edge)
 #ifndef __linux__
 	GTEST_SKIP() << "Unsupported system";
 #endif
-	using namespace std::chrono_literals;
 
 	auto ctx = tll::channel::Context(tll::Config());
 	ctx.reg(&Edge::impl);
@@ -1001,4 +999,62 @@ TEST(Channel, Defer)
 	c->process();
 	ASSERT_EQ(c->dcaps(), 0);
 	ASSERT_EQ(c.result.size(), 2);
+}
+
+TEST(Channel, Loop)
+{
+	auto ctx = tll::channel::Context(tll::Config());
+	Accum c0 { ctx.channel("zero://;name=c0;dump=frame;pending=no"), TLL_MESSAGE_MASK_DATA };
+	Accum c1 { ctx.channel("zero://;name=c1;dump=frame;pending=no"), TLL_MESSAGE_MASK_DATA };
+	ASSERT_NE(c0.get(), nullptr);
+	ASSERT_NE(c1.get(), nullptr);
+
+	auto loop = tll::processor::Loop();
+	{
+		auto cfg = tll::Config();
+		cfg.set("poll", "no");
+		ASSERT_EQ(loop.init(cfg), 0);
+	}
+
+	c0->open();
+	c1->open();
+
+	ASSERT_EQ(c0.result.size(), 0);
+	ASSERT_EQ(c1.result.size(), 0);
+
+	ASSERT_EQ(loop.add(c0.get()), 0);
+
+	loop.step(1us);
+
+	ASSERT_EQ(c0.result.size(), 1);
+	ASSERT_EQ(c1.result.size(), 0);
+
+	ASSERT_EQ(loop.add(c0.get()), 0);
+	ASSERT_EQ(loop.add(c1.get()), 0);
+
+	loop.step(1us);
+
+	ASSERT_EQ(c0.result.size(), 2);
+	ASSERT_EQ(c1.result.size(), 1);
+
+	ASSERT_EQ(loop.del(c0.get()), 0);
+	ASSERT_EQ(loop.del(c1.get()), 0);
+
+	loop.step(1us);
+
+	ASSERT_EQ(c0.result.size(), 3);
+	ASSERT_EQ(c1.result.size(), 1);
+
+	ASSERT_EQ(loop.del(c0.get()), 0);
+	ASSERT_EQ(loop.del(c1.get()), ENOENT);
+
+	loop.step(1us);
+
+	ASSERT_EQ(c0.result.size(), 3);
+	ASSERT_EQ(c1.result.size(), 1);
+
+	loop.add(c0.get());
+	loop.add(c0.get());
+
+	c0.reset();
 }

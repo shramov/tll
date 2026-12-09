@@ -308,7 +308,16 @@ struct tll_processor_loop_t
 
 	tll::Logger _log;
 
-	std::list<tll::Channel *> list; // All registered channels
+	struct ChannelRef
+	{
+		tll::Channel * ptr = nullptr;
+		unsigned ref = 1;
+
+		constexpr operator tll::Channel * () { return ptr; }
+		constexpr tll::Channel * operator -> () { return ptr; }
+	};
+
+	std::list<ChannelRef> list; // All registered channels
 	tll::processor::List<tll::Channel> list_process; // List of channels to process
 	tll::processor::List<tll::Channel> list_pending; // List of channels with pending data
 	tll::processor::List<tll::Channel> list_nofd; // List of channels to process that don't have file descriptors
@@ -493,7 +502,14 @@ struct tll_processor_loop_t
 	{
 		_log.debug("Add channel {} with fd {}", c->name(), c->fd());
 		c->callback_add(this, TLL_MESSAGE_MASK_CHANNEL | TLL_MESSAGE_MASK_STATE);
-		list.push_back(c);
+		for (auto & i : list) {
+			if (i == c) {
+				i.ref++;
+				return 0;
+			}
+		}
+
+		list.push_back({c});
 
 		process_add(c, c->fd(), c->dcaps());
 
@@ -563,20 +579,27 @@ struct tll_processor_loop_t
 		return 0;
 	}
 
-	int del(const tll::Channel *c)
+	int del(const tll::Channel *c, bool force = false)
 	{
 		_log.debug("Delete channel {}", c->name());
+		auto it = list.begin();
+		for (; it != list.end(); it++) {
+			if (*it != c)
+				continue;
+			break;
+		}
+
+		if (it == list.end())
+			return _log.fail(ENOENT, "Channel {} not in the loop", c->name());
+
+		if (--it->ref > 0 && !force)
+			return 0;
+		list.erase(it);
+
 		for (auto i = c->children(); i; i = i->next)
 			del(static_cast<const tll::Channel *>(i->channel));
 
 		process_del(c, c->fd());
-
-		for (auto it = list.begin(); it != list.end(); it++) {
-			if (*it != c)
-				continue;
-			list.erase(it);
-			break;
-		}
 
 		const_cast<tll::Channel *>(c)->callback_del(this, TLL_MESSAGE_MASK_CHANNEL | TLL_MESSAGE_MASK_STATE);
 		return 0;
@@ -637,7 +660,7 @@ struct tll_processor_loop_t
 				_log.debug("Disable {} channel {}", msg->msgid == tll::state::Closed ? "closed" : "failed", c->name());
 				return process_del(c, c->fd());
 			} else if (msg->msgid == tll::state::Destroy)
-				return del(c);
+				return del(c, true);
 			return 0;
 		} else if (msg->type != TLL_MESSAGE_CHANNEL) return 0;
 
