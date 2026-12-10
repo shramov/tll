@@ -1058,3 +1058,60 @@ TEST(Channel, Loop)
 
 	c0.reset();
 }
+
+TEST(Channel, DeferRaw)
+{
+	tll_channel_internal_t internal = {};
+	tll_channel_internal_init(&internal);
+	tll::channel::DeferFunc func;
+	tll::channel::DeferSingle single;
+	tll::channel::DeferTask<int> task;
+
+	unsigned counter = 0;
+
+	func.init(&internal);
+	single.init(&internal);
+	task.init(&internal, [&counter](auto v) { counter += v; return 0; });
+
+	ASSERT_EQ(internal.dcaps, 0);
+	func.defer([&counter]() { counter += 1; return 0; });
+	ASSERT_EQ(internal.dcaps, tll::dcaps::Process | tll::dcaps::Pending);
+	func.defer([&counter]() { counter += 2; return 0; });
+	ASSERT_EQ(internal.dcaps, tll::dcaps::Process | tll::dcaps::Pending);
+
+	ASSERT_EQ(counter, 0);
+	func.process();
+	ASSERT_EQ(counter, 3);
+	ASSERT_EQ(internal.dcaps, 0);
+
+	func.process();
+	ASSERT_EQ(counter, 3);
+
+	counter = 0;
+	ASSERT_EQ(internal.dcaps, 0);
+	task.defer(1);
+	ASSERT_EQ(internal.dcaps, tll::dcaps::Process | tll::dcaps::Pending);
+	task.defer(2);
+	ASSERT_EQ(internal.dcaps, tll::dcaps::Process | tll::dcaps::Pending);
+
+	ASSERT_EQ(counter, 0);
+	task.process();
+	ASSERT_EQ(counter, 3);
+	ASSERT_EQ(internal.dcaps, 0);
+
+	task.process();
+	ASSERT_EQ(internal.dcaps, 0);
+
+	counter = 0;
+	single.defer([&counter]() { counter += 1; return 0; });
+	ASSERT_EQ(internal.dcaps, tll::dcaps::Process | tll::dcaps::Pending);
+	single.defer([&counter]() { counter += 2; return 0; });
+	ASSERT_EQ(internal.dcaps, tll::dcaps::Process | tll::dcaps::Pending);
+
+	ASSERT_EQ(counter, 0);
+	single.process();
+	ASSERT_EQ(counter, 2);
+	ASSERT_EQ(internal.dcaps, 0);
+
+	tll_channel_internal_clear(&internal);
+}

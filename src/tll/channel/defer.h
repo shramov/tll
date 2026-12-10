@@ -69,6 +69,27 @@ struct FuncList : public std::deque<std::function<int()>>
 	}
 };
 
+struct FuncSingle
+{
+	std::optional<std::function<int()>> func;
+	int init() { return 0; }
+
+	void emplace_back(std::function<int()> && f) noexcept { func = std::move(f); }
+	constexpr bool empty() const noexcept { return !func; }
+
+	void clear() { func = std::nullopt; }
+
+	int run()
+	{
+		if (func) {
+			std::optional<std::function<int()>> f;
+			std::swap(f, func);
+			return (*f)();
+		}
+		return 0;
+	}
+};
+
 template <typename Task>
 struct TaskList : public std::deque<Task>
 {
@@ -96,6 +117,7 @@ struct TaskList : public std::deque<Task>
 } // namespace defer
 
 using DeferFunc = defer::DeferT<defer::FuncList>;
+using DeferSingle = defer::DeferT<defer::FuncSingle>;
 
 template <typename Task>
 using DeferTask = defer::DeferT<defer::TaskList<Task>>;
