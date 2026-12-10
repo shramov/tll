@@ -34,6 +34,7 @@ shared_library('tll-logic-rtt'
 	)
 
 mansources = [
+	'control.rst',
 	'forward.rst',
 	'rtt.rst',
 	'stat.rst',
