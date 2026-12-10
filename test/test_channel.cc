@@ -1115,3 +1115,53 @@ TEST(Channel, DeferRaw)
 
 	tll_channel_internal_clear(&internal);
 }
+
+TEST(Channel, CallbackDel)
+{
+	auto ctx = tll::channel::Context(tll::Config());
+	ASSERT_EQ(ctx.reg(&Echo::impl), 0);
+
+	auto c = ctx.channel("echo://;name=echo;dump=frame");
+	ASSERT_TRUE(c);
+
+	c->open();
+	c->process();
+	ASSERT_EQ(c->state(), tll::state::Active);
+
+	unsigned data = 0, control = 0;
+	auto cb0 = [](auto *, auto *, void * user) { (*static_cast<unsigned *>(user)) += 1; return 0; };
+	auto cb1 = [](auto *, auto *, void * user) { (*static_cast<unsigned *>(user)) += 2; return 0; };
+	c->callback_add(cb0, &data, TLL_MESSAGE_MASK_DATA);
+	c->callback_add(cb0, &control, TLL_MESSAGE_MASK_CONTROL);
+	c->callback_add(cb1, &data, TLL_MESSAGE_MASK_DATA);
+	c->callback_add(cb1, &control, TLL_MESSAGE_MASK_CONTROL);
+
+	ASSERT_EQ(data, 0);
+	ASSERT_EQ(control, 0);
+
+	tll_msg_t mdata = {}, mcontrol = { .type = TLL_MESSAGE_CONTROL };
+	c->post(&mdata);
+
+	ASSERT_EQ(data, 3);
+	ASSERT_EQ(control, 0);
+
+	c->post(&mcontrol);
+
+	ASSERT_EQ(data, 3);
+	ASSERT_EQ(control, 3);
+
+	c->callback_del(cb0, &data);
+	c->callback_del(cb0, &control);
+
+	c->post(&mdata);
+
+	ASSERT_EQ(data, 5);
+	ASSERT_EQ(control, 3);
+
+	c->post(&mcontrol);
+
+	ASSERT_EQ(data, 5);
+	ASSERT_EQ(control, 5);
+
+	c->open();
+}

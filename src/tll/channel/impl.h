@@ -171,8 +171,10 @@ static inline int tll_channel_callback_data(const tll_channel_internal_t * in, c
 	//	return 0;
 	//}
 	tll_channel_callback_pair_t * cb = in->data_cb;
-	for (unsigned i = 0; i < size; i++)
-		(*cb[i].cb)(in->self, msg, cb[i].user);
+	for (unsigned i = 0; i < size; i++) {
+		if (cb[i].cb)
+			(*cb[i].cb)(in->self, msg, cb[i].user);
+	}
 	return 0;
 }
 
@@ -189,7 +191,7 @@ static inline int tll_channel_callback(const tll_channel_internal_t * in, const 
 	{
 		tll_channel_callback_pair_t * cb = in->cb;
 		for (unsigned i = 0; i < in->cb_size; i++) {
-			if (cb[i].mask & mask)
+			if (cb[i].cb && cb[i].mask & mask)
 				(*cb[i].cb)(in->self, msg, cb[i].user);
 		}
 	}
