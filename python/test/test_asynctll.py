@@ -54,7 +54,9 @@ def test_asynctll(asynctll):
         assert m.seq == 200
         assert m.data == b'zzz'
 
-    loop.run(main())
+        return 'a', 10
+
+    assert loop.run(main()) == ('a', 10)
 
 def test_wait_state(asynctll):
     loop = asynctll.Loop(context=C.Context())

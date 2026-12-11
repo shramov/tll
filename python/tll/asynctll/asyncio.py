@@ -46,7 +46,7 @@ class Loop(common.Loop):
         asyncio.get_running_loop()._remove_reader(self._loop.fd)
 
     def run(self, future):
-        asyncio.run(self._run(future))
+        return asyncio.run(self._run(future))
 
     def _callback(self, channel, msg):
         self.log.debug("Got message for {}", channel.name)
