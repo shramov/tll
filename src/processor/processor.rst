@@ -13,8 +13,24 @@ Synopsis
 Description
 -----------
 
-Processor initializes object graph from configuration and runs it in one or more separate worker
-threads (as defined in config).
+Processor builds an object graph from the configuration and runs it in one or more separate worker
+threads (as defined in config). The graph is directed and acyclic (an edge means that one object
+depends on another) and can contain isolated subgraphs. Object names are read from
+``processor.objects``; declaration order does not determine the processing order.
+
+Activation starts from the objects that do not have any dependencies and propagates through the
+dependency graph: an object can be opened only if all dependencies are active. Thus an explicit
+``depends`` entry defines a before-after relation for opening. A failed or closed dependency closes
+and deactivates the objects that depend on it. Objects at the same dependency level may be activated
+independently.
+
+Object initialization also follows dependency levels, but uses a separate initialization graph.
+References in ``tll.channel.**`` parameters, which are populated from ``channels.{name}`` entries in
+the object configuration, are init dependencies. The object named by a ``master`` parameter is also
+an init dependency. The master dependency can be disabled with
+``tll.processor.ignore-master-dependency=yes``. Initialization dependencies do not replace the open
+dependencies declared with ``depends``: a pair of channels can be initialized in one order and
+opened in a different order, for example, logic is opened before its input but initialized after it.
 
 Options
 -------
