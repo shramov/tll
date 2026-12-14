@@ -54,12 +54,12 @@ int Processor::parse_deps(Object &obj, const Config &cfg)
 
 int Processor::_init(const tll::Channel::Url &url, Channel * master)
 {
-	_log = { fmt::format("tll.processor.context.{}", name) };
+	_log = { "tll.processor.context" };
 
 	_log.info("Init processor (version {})", tll_version_string());
 
 	tll::Config lcfg;
-	lcfg.set("name", fmt::format("tll.processor.context.{}.loop", name));
+	lcfg.set("name", "tll.processor.context.loop");
 	if (loop.init(lcfg))
 		return _log.fail(EINVAL, "Failed to init processor loop");
 
