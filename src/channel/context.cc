@@ -204,7 +204,10 @@ struct tll_channel_context_t : public tll::util::refbase_t<tll_channel_context_t
 	{
 		if (name.empty())
 			name = impl->name;
-		_log.log(level, "Register channel {} as {}", impl->name, name);
+		if (name != impl->name)
+			_log.log(level, "Register channel {} as {}", impl->name, name);
+		else
+			_log.log(level, "Register channel {}", impl->name);
 		auto lock = wlock();
 		if (!registry.emplace(name, impl).second)
 			return _log.fail(EEXIST, "Failed to register '{}': duplicate name", name);
@@ -284,7 +287,7 @@ struct tll_channel_context_t : public tll::util::refbase_t<tll_channel_context_t
 
 		auto path = fmt::format("{}lib{}.{}", sep == name.npos?std::string():p.substr(0, sep + 1), name, library_suffix());
 
-		log.debug("Loading from {}", path);
+		log.info("Loading from {}", path);
 		std::unique_ptr<void, void (*)(void *)> module = {
 			dlopen(path.c_str(), RTLD_LOCAL | RTLD_NOW),
 			[](void *m) { if (m) dlclose(m); }
@@ -336,7 +339,7 @@ struct tll_channel_context_t : public tll::util::refbase_t<tll_channel_context_t
 
 		if (f->impl) {
 			for (auto i = f->impl; *i; i++) {
-				reg(*i);
+				reg(*i, "", Logger::Info);
 			}
 		} else if (!f->init)
 			log.info("No channels defined in module {}:{}", path, symbol);
@@ -551,7 +554,7 @@ const tll_scheme_t * tll_channel_context_scheme_load(tll_channel_context_t *c, c
 int tll_channel_impl_register(tll_channel_context_t *ctx, const tll_channel_impl_t *impl, const char *name)
 {
 	if (!ctx) return EINVAL;
-	return ctx->reg(impl, name?name:"", tll::Logger::Debug);
+	return ctx->reg(impl, name?name:"", tll::Logger::Info);
 }
 
 int tll_channel_impl_unregister(tll_channel_context_t *ctx, const tll_channel_impl_t *impl, const char *name)
@@ -695,7 +698,7 @@ tll_channel_t * tll_channel_context_t::init(const tll::Channel::Url &_url, tll_c
 		_log.debug("Initialize channel with impl '{}'", c->impl->name);
 		auto r = (*c->impl->init)(c.get(), url, master, this);
 		if (r == EAGAIN && c->impl != nullptr && c->impl != impl) {
-			_log.info("Reinitialize channel with different impl '{}'", c->impl->name);
+			_log.debug("Reinitialize channel with different impl '{}'", c->impl->name);
 			if (impllog.find(c->impl) != impllog.end())
 				return _log.fail(nullptr, "Detected loop in channel initialization");
 			impllog.insert(impl);
