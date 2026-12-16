@@ -147,7 +147,7 @@ struct MemCommon : public tll::channel::Base<T>
 
 		auto reader = this->channel_props_reader(url);
 		_mode = reader.getT("mode", Client, {{"server", Server}, {"pub-client", PubClient}, {"client", Client}, {"sub-server", SubServer}});
-		if (_mode == PubClient || _mode == SubServer)
+		if (!this->_with_fd || _mode == PubClient || _mode == SubServer)
 			std::swap(_filename, _socketname);
 		_filename = reader.getT("memory-file", _filename.string());
 		if (_mode == Server || _mode == SubServer)

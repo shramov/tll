@@ -22,7 +22,8 @@ server) to make space for new ones. Server pushes messages without taking into a
 clients. If client has not read message that is already removed then it closes with an error.
 
 By default server creates Unix socket and passes event and memory file descriptors to client.
-Client can ignore event fd and spin on the ring.
+Client can ignore event fd and spin on the ring. When fd is disabled instead of creating socket
+simple memory mapped file is used.
 
 Init parameters
 ~~~~~~~~~~~~~~~

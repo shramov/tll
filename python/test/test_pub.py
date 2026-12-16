@@ -252,13 +252,17 @@ async def test_mem(asyncloop, tmp_path, with_fd):
     assert (s.caps & s.Caps.InOut) == s.Caps.Output
     assert (c.caps & c.Caps.InOut) == c.Caps.Input
 
-    assert [c.name for c in s.children] == ['server/fdserver']
+    assert [c.name for c in s.children] == (['server/fdserver'] if with_fd else [])
 
     s.open()
 
-    assert (tmp_path / 'memory').is_socket()
+    if with_fd:
+        assert (tmp_path / 'memory').is_socket()
 
     c.open()
+    if not with_fd:
+        assert c.state == c.State.Active # Sync open for plain file
+
     assert await c.recv_state() == c.State.Active
 
     assert c.config['info.seq'] == '-1'
