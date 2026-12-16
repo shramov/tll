@@ -72,7 +72,7 @@ cdef class Internal:
 
     @stat.setter
     def stat(self, stat):
-        if self.stat_obj != None:
+        if self.stat_obj is not None:
             raise RuntimeError("Can not change stat block")
         self.stat_obj = stat
         self.internal.stat = &self.stat_obj.block

@@ -243,7 +243,7 @@ cdef class Channel:
     def free(self):
         if self._ptr is NULL:
             return
-        if self._callbacks != None:
+        if self._callbacks is not None:
             for o in self._callbacks.keys():
                 o.destroy()
             self._callbacks = {}
